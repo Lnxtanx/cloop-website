@@ -2,12 +2,15 @@ import { Separator } from "@/components/ui/separator";
 import { Link } from "react-router-dom";
 
 const exploreLinks = [
-  { label: "Concept mastery", href: "/#mastery" },
+  { label: "How it works", href: "/#mastery" },
   { label: "Research", href: "/#research" },
   { label: "Critical thinking", href: "/#thinking" },
-  { label: "Students & parents", href: "/#students" },
+  { label: "Compare", href: "/#compare" },
+  { label: "For parents", href: "/#students" },
   { label: "For teachers", href: "/#teachers" },
-  { label: "See a live lesson", href: "/demo" },
+  { label: "Try a live lesson", href: "/demo" },
+  { label: "Start free trial", href: "/signup" },
+  { label: "Sources", href: "/#sources" },
 ];
 
 const companyLinks = [
@@ -33,7 +36,7 @@ export const Footer = (): JSX.Element => {
           </div>
           <p className="text-sm text-zinc-600 leading-relaxed">
             The Socratic AI tutor that turns school learning into everyday conversations — mapped to
-            CBSE, ICSE, IB and IGCSE chapters, Classes 5–10.
+            CBSE and ICSE chapters, Classes 5–12.
           </p>
         </div>
 

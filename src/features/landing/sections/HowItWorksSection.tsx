@@ -1,7 +1,12 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { ArrowRight, CheckCircle2 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import {
+  BookOpen,
+  ClipboardCheck,
+  Flag,
+  LifeBuoy,
+  MessageCircle,
+  MessagesSquare,
+  RotateCcw,
+} from "lucide-react";
 
 const steps = [
   {
@@ -36,43 +41,46 @@ const statusLegend = [
   },
 ];
 
-const conceptFlow = [
+const teachingPhases = [
   {
-    stage: "Start from everyday life",
-    summary: "A question about something your child has seen.",
-    speaker: "Cloop",
-    line: "Why are water tanks kept on the roof?",
+    step: "01",
+    title: "Probe",
+    icon: MessageCircle,
+    desc: "Opens with an everyday question to surface what the child already thinks.",
   },
   {
-    stage: "Ask for the reasoning",
-    summary: "The first answer is a starting point, not the end.",
-    speaker: "Your child · Cloop",
-    line: "“So the water stays clean.” · What makes you say that?",
+    step: "02",
+    title: "Theory",
+    icon: BookOpen,
+    desc: "Teaches the core idea once, with the exam definition and a visual model.",
   },
   {
-    stage: "Hint, not the answer",
-    summary: "A narrower question; the next step stays theirs.",
-    speaker: "Cloop",
-    line: "If the tank sat on the ground, would the tap flow faster or slower?",
+    step: "03",
+    title: "Dialogue",
+    icon: MessagesSquare,
+    desc: "The child explains and applies it while hints replace direct answers.",
   },
   {
-    stage: "Change the situation",
-    summary: "A fresh problem, with no hint, shows real understanding.",
-    speaker: "Cloop",
-    line: "Why is a dam wider at the bottom than at the top?",
+    step: "04",
+    title: "Check",
+    icon: ClipboardCheck,
+    desc: "An exam-style question checks the concept independently, with no help.",
   },
   {
-    stage: "Recall and record",
-    summary: "From memory at the end, then saved to their mastery map.",
-    speaker: "Mastery map",
-    line: "Pressure in liquids · Mastered on their own",
+    step: "05",
+    title: "Roundup",
+    icon: RotateCcw,
+    desc: "Every goal is recalled from memory, without notes or prompts.",
+  },
+  {
+    step: "06",
+    title: "Wrap",
+    icon: Flag,
+    desc: "Mastery is recorded, and a revision sheet captures what to revisit.",
   },
 ];
 
 export const HowItWorksSection = (): JSX.Element => {
-  const navigate = useNavigate();
-  const [activeIndex, setActiveIndex] = useState(0);
-
   return (
     <section
       id="mastery"
@@ -116,98 +124,69 @@ export const HowItWorksSection = (): JSX.Element => {
         </div>
 
         {/* Recording Legend */}
-        <div className="mt-8 flex flex-wrap items-center gap-3 text-sm">
-          <span className="text-zinc-600 font-medium">Every concept is recorded as</span>
-          {statusLegend.map((item) => (
-            <span
-              key={item.label}
-              className={`px-3 py-1 rounded-full border text-xs font-semibold ${item.classes}`}
-            >
-              {item.label}
-            </span>
-          ))}
+        <div className="mt-6 flex flex-col gap-3 rounded-2xl border border-zinc-200 bg-white px-5 py-4 text-left sm:flex-row sm:items-center sm:justify-between">
+          <span className="text-base font-bold text-zinc-950">Every concept is recorded as</span>
+          <div className="flex flex-wrap gap-2">
+            {statusLegend.map((item) => (
+              <span
+                key={item.label}
+                className={`rounded-full border px-3.5 py-1.5 text-xs font-bold sm:text-sm ${item.classes}`}
+              >
+                {item.label}
+              </span>
+            ))}
+          </div>
         </div>
 
-        {/* #lesson: See it in one concept */}
+        {/* #lesson: Academic design */}
         <div
           id="lesson"
-          className="mt-12 rounded-2xl bg-white border border-zinc-200 p-6 sm:p-8 shadow-xs text-left scroll-mt-20"
+          className="relative mt-12 overflow-hidden rounded-3xl border border-purple-200/70 bg-white p-6 text-left shadow-xs scroll-mt-20 sm:p-8"
         >
-          <div className="flex flex-wrap items-end justify-between gap-4 pb-6 border-b border-zinc-100">
-            <div>
-              <h3 className="text-2xl font-extrabold text-zinc-950">See it in one concept</h3>
-              <p className="mt-1.5 text-sm sm:text-base text-zinc-600">
-                Class 8 Science, Chapter 6: pressure in a liquid depends on the height of its column.
-              </p>
-            </div>
-            <Button
-              type="button"
-              onClick={() => navigate("/demo")}
-              className="h-10 px-5 bg-black hover:bg-zinc-800 text-white text-sm font-bold rounded-full gap-1.5 shadow-sm"
-            >
-              Open interactive lesson
-              <ArrowRight className="w-4 h-4" />
-            </Button>
+          <div className="max-w-3xl">
+            <h3 className="text-2xl font-extrabold leading-tight tracking-tight text-zinc-950 sm:text-3xl">
+              Academic design of Cloop
+            </h3>
+            <p className="mt-3 text-sm leading-relaxed text-zinc-600 sm:text-base">
+              Every lesson follows the same six-phase teaching arc, owned by Cloop&apos;s teaching
+              engine. All textbook content is included in the model alongside this internal
+              architecture: the AI writes the words, while the engine controls the phases, hints,
+              checks and scoring — so the tutor teaches the child&apos;s own chapter in a straight
+              line instead of drifting.
+            </p>
           </div>
 
-          <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
-            {conceptFlow.map((node, idx) => {
-              const selected = idx === activeIndex;
-              const isFinal = idx === conceptFlow.length - 1;
-              return (
-                <button
-                  key={node.stage}
-                  type="button"
-                  onClick={() => setActiveIndex(idx)}
-                  className={`text-left rounded-xl p-4 border transition-all flex flex-col justify-between ${
-                    selected
-                      ? "bg-purple-600 text-white border-purple-600 shadow-sm"
-                      : "bg-[#FAFAFC] text-zinc-950 border-zinc-200 hover:border-purple-300 hover:bg-purple-50/40"
-                  }`}
-                >
-                  <div>
-                    <span
-                      className={`text-[11px] font-bold uppercase tracking-wider ${
-                        selected ? "text-purple-100" : "text-purple-700"
-                      }`}
-                    >
-                      {idx + 1}. {node.stage}
-                    </span>
-                    <p
-                      className={`mt-1.5 text-xs leading-relaxed ${
-                        selected ? "text-purple-100" : "text-zinc-600"
-                      }`}
-                    >
-                      {node.summary}
-                    </p>
-                  </div>
+          <div className="mt-6 grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-zinc-200 bg-zinc-200 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+            {teachingPhases.map((phase) => (
+              <div
+                key={phase.step}
+                className="group relative bg-white p-4 transition-colors duration-200 hover:bg-[#FAF8FF]"
+              >
+                <div className="relative flex items-center justify-between gap-2">
+                  <h4 className="text-base font-bold leading-none text-zinc-950">
+                    {phase.title}
+                  </h4>
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-purple-200 bg-purple-50 text-purple-700">
+                    <phase.icon className="h-4 w-4" />
+                  </span>
+                </div>
 
-                  <div
-                    className={`mt-4 pt-3 border-t text-xs leading-relaxed ${
-                      selected ? "border-white/20" : "border-zinc-200"
-                    }`}
-                  >
-                    <span
-                      className={`block font-bold mb-0.5 ${
-                        isFinal
-                          ? selected
-                            ? "text-emerald-200"
-                            : "text-emerald-700"
-                          : selected
-                          ? "text-white"
-                          : "text-zinc-900"
-                      }`}
-                    >
-                      {isFinal && <CheckCircle2 className="inline w-3.5 h-3.5 mr-1 -mt-0.5" />}
-                      {node.speaker}
-                    </span>
-                    <span className={selected ? "text-white/95 font-medium" : "text-zinc-700"}>
-                      {node.line}
-                    </span>
-                  </div>
-                </button>
-              );
-            })}
+                <p className="relative mt-2 text-xs leading-snug text-zinc-600">{phase.desc}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-4 flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3">
+            <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-amber-200 bg-amber-100 text-amber-700">
+              <LifeBuoy className="h-3.5 w-3.5" />
+            </span>
+            <p className="text-xs leading-relaxed text-zinc-700 sm:text-sm">
+              <span className="font-bold text-zinc-950">
+                When a child is stuck, the tutor climbs an assistance ladder:
+              </span>{" "}
+              a targeted hint → a choice to explain or try again → a micro-step explanation → a
+              final recall question. Help can teach, but it never counts as independent mastery.
+            </p>
           </div>
         </div>
       </div>

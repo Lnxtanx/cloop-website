@@ -1,5 +1,3 @@
-import { CheckCircle2, MapPin, MessageSquare, ClipboardCheck } from "lucide-react";
-
 const thinkingRows = [
   {
     skill: "Thinking beyond the textbook",
@@ -47,24 +45,25 @@ const importanceCards = [
 
 const comparisonRows = [
   {
-    label: "Starts from",
-    chatgpt: "Whatever question or page you bring",
-    cloop: "Your child’s school chapter, with its concepts mapped",
+    label: "The Prompt",
+    chatgpt: "Student is expected to prompt.",
+    cloop: "The AI tutor starts the conversation.",
   },
   {
-    label: "When stuck",
-    chatgpt: "Explains, or guides in Study Mode",
-    cloop: "A hint first; the answer after another try",
+    label: "When student stuck",
+    chatgpt: "The student has to articulate where the problem is.",
+    cloop: "The tutor knows where the student is stuck.",
   },
   {
     label: "What it records",
-    chatgpt: "The chat",
-    cloop: "Each concept: mastered on their own, done with a hint, or needs practice",
+    chatgpt: "It records the conversation.",
+    cloop:
+      "It records the whole conversation, including mistakes, improvements, concept mastery, and all internal details.",
   },
   {
-    label: "Who sees progress",
-    chatgpt: "You",
-    cloop: "Student, parent and teacher, each with their own view",
+    label: "Progress dashboard",
+    chatgpt: "The student has to ask for the progress report.",
+    cloop: "A separate dashboard for the student, teacher, and parents.",
   },
 ];
 
@@ -136,7 +135,7 @@ export const CriticalThinkingSection = (): JSX.Element => {
         </div>
 
         {/* Part B: Cloop vs ChatGPT */}
-        <div className="mt-16 pt-16 border-t border-purple-200/60">
+        <div id="compare" className="mt-16 pt-16 border-t border-purple-200/60 scroll-mt-16">
           <div className="max-w-3xl">
             <p className="text-xs font-bold uppercase tracking-widest text-purple-700 mb-3">
               Cloop vs ChatGPT
@@ -171,71 +170,6 @@ export const CriticalThinkingSection = (): JSX.Element => {
             </div>
           </div>
 
-          {/* 3 Linked Product Screens Strip (same concept across Chapter Map, Tutor Exchange, Mastery Report) */}
-          <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-5">
-            {/* Screen 1: Chapter Map */}
-            <div className="rounded-xl border border-zinc-200 bg-white p-5">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-zinc-500">
-                <MapPin className="w-3.5 h-3.5 text-purple-700" />
-                1. Chapter map
-              </div>
-              <p className="mt-2 text-sm font-bold text-zinc-950">Class 8 Science · Chapter 6</p>
-              <ul className="mt-3 space-y-2 text-xs">
-                <li className="px-3 py-2 rounded-lg bg-zinc-50 border border-zinc-200 text-zinc-600">
-                  Pressure = force ÷ area
-                </li>
-                <li className="px-3 py-2 rounded-lg bg-purple-600 text-white font-semibold flex items-center justify-between">
-                  <span>Pressure in liquids</span>
-                  <span className="text-[10px] uppercase tracking-wider bg-white/20 px-1.5 py-0.5 rounded">
-                    Active
-                  </span>
-                </li>
-                <li className="px-3 py-2 rounded-lg bg-zinc-50 border border-zinc-200 text-zinc-600">
-                  Air pressure
-                </li>
-              </ul>
-            </div>
-
-            {/* Screen 2: Tutor Exchange */}
-            <div className="rounded-xl border border-zinc-200 bg-white p-5">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-zinc-500">
-                <MessageSquare className="w-3.5 h-3.5 text-purple-700" />
-                2. Tutor exchange
-              </div>
-              <p className="mt-2 text-sm font-bold text-zinc-950">Pressure in liquids</p>
-              <div className="mt-3 space-y-2 text-xs leading-relaxed">
-                <div className="rounded-lg bg-zinc-50 border border-zinc-200 px-3 py-2 text-zinc-700">
-                  <strong className="text-zinc-950">Cloop:</strong> Would a ground-floor tap flow
-                  faster or slower if the tank sat on the ground?
-                </div>
-                <div className="rounded-lg bg-purple-50 border border-purple-200 px-3 py-2 text-zinc-900">
-                  <strong className="text-purple-700">Student:</strong> Slower — less water column
-                  height means lower liquid pressure.
-                </div>
-              </div>
-            </div>
-
-            {/* Screen 3: Mastery Report */}
-            <div className="rounded-xl border border-zinc-200 bg-white p-5">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-zinc-500">
-                <ClipboardCheck className="w-3.5 h-3.5 text-emerald-700" />
-                3. Mastery report
-              </div>
-              <p className="mt-2 text-sm font-bold text-zinc-950">Pressure in liquids</p>
-              <div className="mt-3 rounded-lg bg-emerald-50/40 border border-emerald-200 p-3 space-y-2 text-xs">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-semibold text-zinc-900">Concept status</span>
-                  <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-semibold border border-emerald-200">
-                    <CheckCircle2 className="w-3 h-3" />
-                    Mastered on their own
-                  </span>
-                </div>
-                <p className="text-zinc-600">
-                  Visible in student score prediction, parent gap summary, and teacher cohort view.
-                </p>
-              </div>
-            </div>
-          </div>
         </div>
       </div>
     </section>

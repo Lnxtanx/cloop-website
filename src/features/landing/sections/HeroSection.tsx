@@ -1,9 +1,6 @@
 import { useNavigate } from "react-router-dom";
+import { CheckCircle2, Clock3 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-
-interface HeroSectionProps {
-  onOpenSignIn: () => void;
-}
 
 const heroQuestions = [
   {
@@ -20,17 +17,8 @@ const heroQuestions = [
   },
 ];
 
-export const HeroSection = ({ onOpenSignIn }: HeroSectionProps): JSX.Element => {
+export const HeroSection = (): JSX.Element => {
   const navigate = useNavigate();
-
-  const scrollToLesson = () => {
-    const el = document.getElementById("lesson");
-    if (el) {
-      el.scrollIntoView({ behavior: "smooth", block: "start" });
-    } else {
-      navigate("/demo");
-    }
-  };
 
   return (
     <section id="top" className="w-full bg-white text-zinc-950 border-b border-zinc-200/80">
@@ -62,35 +50,32 @@ export const HeroSection = ({ onOpenSignIn }: HeroSectionProps): JSX.Element => 
               ))}
             </ol>
 
-            {/* Primary Black CTA & Secondary Outline CTA */}
-            <div className="mt-8 flex flex-wrap items-center gap-3.5">
-              <Button
-                type="button"
-                onClick={() => navigate("/signup")}
-                className="h-12 px-6 bg-black hover:bg-zinc-800 text-white text-sm sm:text-base font-bold rounded-full shadow-sm"
-              >
-                Try Cloop free for 7 days
-              </Button>
+            {/* Primary CTA */}
+            <Button
+              type="button"
+              onClick={() => navigate("/signup")}
+              className="mt-8 h-12 px-6 bg-black hover:bg-zinc-800 text-white text-sm sm:text-base font-bold rounded-full shadow-sm"
+            >
+              Try Cloop free for 7 days
+            </Button>
 
-              <Button
-                type="button"
-                variant="outline"
-                onClick={scrollToLesson}
-                className="h-12 px-6 bg-white border-zinc-300 hover:border-purple-500 hover:bg-purple-50/50 text-zinc-900 hover:text-purple-700 text-sm sm:text-base font-semibold rounded-full"
-              >
-                See a lesson
-              </Button>
-            </div>
-
-            <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-zinc-500">
-              <span>Mapped to CBSE, ICSE, IB and IGCSE chapters, Classes 5–10.</span>
-              <button
-                type="button"
-                onClick={onOpenSignIn}
-                className="text-zinc-900 hover:text-purple-700 underline underline-offset-4 font-semibold"
-              >
-                Already registered? Sign in
-              </button>
+            <div className="mt-6 max-w-lg rounded-xl border border-zinc-200 bg-white p-4 shadow-xs">
+              <ul className="space-y-2.5">
+                <li className="flex items-start gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 mt-0.5 text-emerald-600 shrink-0" />
+                  <span className="text-sm text-zinc-900 leading-snug">
+                    <span className="font-semibold">Curriculum mapped to CBSE and ICSE</span>
+                    <span className="text-zinc-500"> · Classes 5–12</span>
+                  </span>
+                </li>
+                <li className="flex items-start gap-2.5">
+                  <Clock3 className="w-4 h-4 mt-0.5 text-amber-600 shrink-0" />
+                  <span className="text-sm text-zinc-600 leading-snug">
+                    <span className="font-semibold text-zinc-900">Test prep coming soon</span>
+                    <span className="text-zinc-500"> · ICSE, CBSE, IB and IGCSE</span>
+                  </span>
+                </li>
+              </ul>
             </div>
           </div>
 

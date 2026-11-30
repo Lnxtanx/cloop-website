@@ -7,6 +7,9 @@ const secondaryStudies = [
     refId: "ref-2",
     refNum: 2,
     takeaway: "So Cloop reveals one step at a time and asks before it tells.",
+    logo: "/logos/harvard.svg",
+    logoAlt: "Harvard University",
+    logoClass: "h-6",
   },
   {
     stat: "+4 pts",
@@ -16,6 +19,9 @@ const secondaryStudies = [
     refId: "ref-3",
     refNum: 3,
     takeaway: "So Cloop is built on those expert moves: guiding questions, hints, then a fresh problem.",
+    logo: "/logos/stanford.svg",
+    logoAlt: "Stanford University",
+    logoClass: "h-6",
   },
   {
     stat: "6 weeks",
@@ -25,6 +31,9 @@ const secondaryStudies = [
     refId: "ref-4",
     refNum: 4,
     takeaway: "So Cloop follows your child's school chapters and reports to their teacher.",
+    logo: "/logos/worldbank.svg",
+    logoAlt: "World Bank",
+    logoClass: "h-6",
   },
 ];
 
@@ -37,7 +46,7 @@ export const ResearchSection = (): JSX.Element => {
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 lg:py-24">
         <div className="max-w-3xl">
           <p className="text-xs font-bold uppercase tracking-widest text-purple-700 mb-3">
-            The research behind it
+            What academic research says
           </p>
           <h2 className="text-3xl sm:text-4xl font-extrabold text-zinc-950 tracking-tight leading-tight">
             Cloop is built around new-age educational research in the AI era
@@ -149,9 +158,15 @@ export const ResearchSection = (): JSX.Element => {
                   </a>
                 </p>
               </div>
-              <p className="mt-4 pt-3 border-t border-zinc-100 text-sm font-semibold text-zinc-950">
-                {study.takeaway}
-              </p>
+              <div className="mt-4 flex items-end justify-between gap-3 border-t border-zinc-100 pt-3">
+                <p className="text-sm font-semibold text-zinc-950">{study.takeaway}</p>
+                <img
+                  src={study.logo}
+                  alt={study.logoAlt}
+                  className={`${study.logoClass} w-auto shrink-0 opacity-90`}
+                  loading="lazy"
+                />
+              </div>
             </div>
           ))}
         </div>

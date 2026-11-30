@@ -1,4 +1,5 @@
 import { DownloadAppSection } from "./sections/DownloadAppSection";
+import { Footer } from "./sections/Footer";
 
 export default function Terms() {
     return (
@@ -45,6 +46,10 @@ export default function Terms() {
                         </p>
                     </div>
                 </div>
+            </div>
+
+            <div className="bg-white border-t border-zinc-200">
+                <Footer />
             </div>
         </div>
     );

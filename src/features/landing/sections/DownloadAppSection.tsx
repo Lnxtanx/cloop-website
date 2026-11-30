@@ -1,15 +1,15 @@
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Menu } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { SignInModal } from "./SignInModal";
 
 const navItems = [
-  { label: "Concept mastery", hash: "mastery" },
+  { label: "How it works", hash: "mastery" },
   { label: "Research", hash: "research" },
   { label: "Critical thinking", hash: "thinking" },
-  { label: "Students & parents", hash: "students" },
+  { label: "Compare", hash: "compare" },
+  { label: "For parents", hash: "students" },
   { label: "For teachers", hash: "teachers" },
 ];
 
@@ -81,18 +81,10 @@ export const LandingNavbar = ({ onOpenSignIn }: LandingNavbarProps): JSX.Element
             <button
               type="button"
               onClick={openSignIn}
-              className="hidden sm:inline-flex text-sm font-medium text-zinc-700 hover:text-zinc-950 px-3 py-1.5 rounded-full hover:bg-zinc-100 transition-colors whitespace-nowrap"
+              className="hidden sm:inline-flex items-center justify-center h-10 px-5 bg-black hover:bg-zinc-800 text-white text-sm font-bold rounded-full shadow-sm transition-colors whitespace-nowrap"
             >
               Sign in
             </button>
-
-            <Button
-              type="button"
-              onClick={() => handleHashClick("get")}
-              className="h-9 px-4 bg-black hover:bg-zinc-800 text-white text-xs sm:text-sm font-semibold rounded-full shadow-sm whitespace-nowrap"
-            >
-              Get the app
-            </Button>
 
             {/* Mobile Nav Drawer */}
             <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
@@ -134,17 +126,10 @@ export const LandingNavbar = ({ onOpenSignIn }: LandingNavbarProps): JSX.Element
                       setMobileMenuOpen(false);
                       openSignIn();
                     }}
-                    className="w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-zinc-700 hover:bg-zinc-100 hover:text-zinc-950 transition-colors"
+                    className="flex items-center justify-center w-full h-11 px-4 rounded-full bg-black hover:bg-zinc-800 text-white text-sm font-bold shadow-sm transition-colors"
                   >
                     Sign in
                   </button>
-                  <Button
-                    type="button"
-                    onClick={() => handleHashClick("get")}
-                    className="mt-2 w-full bg-black hover:bg-zinc-800 text-white text-sm font-semibold rounded-full"
-                  >
-                    Get the app
-                  </Button>
                 </div>
               </SheetContent>
             </Sheet>

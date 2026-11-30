@@ -25,7 +25,7 @@ const Index = () => {
     }
   }, [navigate]);
 
-  // Support deep links like /#mastery, /#research, /#students, /#teachers, /#lesson, or /?signin=1
+  // Support deep links like /#mastery, /#research, /#compare, /#students, /#teachers, /#lesson, or /?signin=1
   useEffect(() => {
     const params = new URLSearchParams(location.search);
     if (params.get("signin") === "1") {
@@ -52,7 +52,7 @@ const Index = () => {
       <LandingNavbar onOpenSignIn={() => setSignInOpen(true)} />
 
       <main className="flex-1">
-        <HeroSection onOpenSignIn={() => setSignInOpen(true)} />
+        <HeroSection />
         <HowItWorksSection />
         <ResearchSection />
         <CriticalThinkingSection />
