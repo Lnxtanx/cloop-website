@@ -29,9 +29,20 @@ export interface SignupOptions {
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "https://api.cloopapp.com";
 
-export const getSignupOptions = async (boardId?: string | number): Promise<SignupOptions> => {
-  const url = boardId 
-    ? `${API_BASE_URL}/api/signup/options?board_id=${boardId}`
+export const getSignupOptions = async (
+  boardId?: string | number,
+  grade?: string
+): Promise<SignupOptions> => {
+  const params = new URLSearchParams();
+  if (boardId !== undefined && boardId !== null && String(boardId).trim() !== "") {
+    params.set("board_id", String(boardId));
+  }
+  if (grade && grade.trim() !== "") {
+    params.set("grade", grade.trim());
+  }
+  const query = params.toString();
+  const url = query
+    ? `${API_BASE_URL}/api/signup/options?${query}`
     : `${API_BASE_URL}/api/signup/options`;
   const response = await fetch(url, { method: "GET", headers: { "Content-Type": "application/json" } });
   if (!response.ok) {

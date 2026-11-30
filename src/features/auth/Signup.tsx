@@ -34,8 +34,8 @@ type ChatMessage = {
 
 const getQuestionsTemplate = (): Question[] => [
   { key: "name", bot: "Welcome to Cloop! 👋\n\nWhat's your name?", required: true, type: "text" },
-  { key: "grade_level", bot: "Nice to meet you! 🎓\n\nWhich class/grade are you in?", required: true, type: "single-choice" },
-  { key: "board", bot: "Great! Which board do you follow?", required: true, type: "single-choice" },
+  { key: "board", bot: "Nice to meet you! 📚\n\nWhich board do you follow?", required: true, type: "single-choice" },
+  { key: "grade_level", bot: "Great! Which class/grade are you in?", required: true, type: "single-choice" },
   { key: "subjects", bot: "Pick the subjects you want to learn (select all that apply)", required: false, type: "multi-choice" },
   { key: "preferred_language", bot: "What's your preferred language for learning?", required: false, type: "single-choice" },
 ];
@@ -133,9 +133,13 @@ const Signup = () => {
 
   const addMessage = (message: ChatMessage) => setMessages((prev) => [...prev, message]);
 
-  const showNextQuestion = (nextIndex: number) => {
-    if (nextIndex >= questions.length) {
-      submitSignup();
+  const showNextQuestion = (
+    nextIndex: number,
+    latestQuestions: Question[] = questions,
+    latestFormData?: typeof formData
+  ) => {
+    if (nextIndex >= latestQuestions.length) {
+      submitSignup(latestFormData);
       return;
     }
 
@@ -143,14 +147,14 @@ const Signup = () => {
     setIsTyping(true);
     setTimeout(() => {
       setIsTyping(false);
-      addMessage({ id: Date.now(), sender: "bot", text: questions[nextIndex].bot });
+      addMessage({ id: Date.now(), sender: "bot", text: latestQuestions[nextIndex].bot });
       inputRef.current?.focus();
     }, 500);
   };
 
   const handleTextSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!currentQuestion || isLoading) return;
+    if (!currentQuestion || isLoading || isTyping) return;
 
     const trimmed = inputValue.trim();
     if (!trimmed && currentQuestion.required) {
@@ -159,18 +163,21 @@ const Signup = () => {
     }
 
     setError("");
+    let nextFormData = formData;
     if (trimmed) {
       addMessage({ id: Date.now() + 1, sender: "user", text: trimmed });
-      setFormData((f) => ({ ...f, [currentQuestion.key]: trimmed }));
+      nextFormData = { ...formData, [currentQuestion.key]: trimmed };
+      setFormData(nextFormData);
     }
 
     setInputValue("");
-    showNextQuestion(currentIndex + 1);
+    showNextQuestion(currentIndex + 1, questions, nextFormData);
   };
 
-  const handleOptionSelect = (option: QuestionOption) => {
-    if (!currentQuestion || isLoading) return;
-    
+  const handleOptionSelect = async (option: QuestionOption) => {
+    if (!currentQuestion || isLoading || isTyping) return;
+
+    setError("");
     if (currentQuestion.type === "multi-choice") {
       const prev = (formData[currentQuestion.key] as string[]) || [];
       const next = prev.includes(option.value)
@@ -181,26 +188,82 @@ const Signup = () => {
     }
 
     addMessage({ id: Date.now() + 1, sender: "user", text: option.label });
-    setFormData((f) => ({ ...f, [currentQuestion.key]: option.value }));
 
-    // If user selected board, dynamically refresh the subject options for Question 4
+    let nextFormData = { ...formData, [currentQuestion.key]: option.value };
+    let nextQuestions = questions;
+
     if (currentQuestion.key === "board") {
-      getSignupOptions(option.value).then((newData) => {
-        setQuestions((prevQuestions) =>
-          prevQuestions.map((q) => {
-            if (q.key === "subjects") {
-              return {
-                ...q,
-                options: newData.subjects.map((s) => ({ label: s.name, value: String(s.id) }))
-              };
-            }
-            return q;
-          })
-        );
-      }).catch((err) => console.error("Error loading board subjects:", err));
+      nextFormData = {
+        ...nextFormData,
+        grade_level: "",
+        subjects: [],
+      };
+      setFormData(nextFormData);
+      setIsTyping(true);
+      try {
+        const newData = await getSignupOptions(option.value);
+        nextQuestions = questions.map((q) => {
+          if (q.key === "grade_level") {
+            return {
+              ...q,
+              bot: `Great! Which class/grade are you in for ${option.label}?`,
+              options: newData.grades.map((g) => ({ label: g, value: g })),
+            };
+          }
+          if (q.key === "subjects") {
+            return {
+              ...q,
+              options: newData.subjects.map((s) => ({
+                label: s.name,
+                value: String(s.id),
+              })),
+            };
+          }
+          return q;
+        });
+        setQuestions(nextQuestions);
+      } catch (err) {
+        console.error("Error loading board options:", err);
+      }
+    } else if (currentQuestion.key === "grade_level") {
+      nextFormData = {
+        ...nextFormData,
+        subjects: [],
+      };
+      setFormData(nextFormData);
+      setIsTyping(true);
+      const selectedBoardId = nextFormData.board;
+      const selectedBoardLabel =
+        questions
+          .find((q) => q.key === "board")
+          ?.options?.find((o) => o.value === selectedBoardId)?.label || "";
+      try {
+        const newData = await getSignupOptions(selectedBoardId, option.value);
+        const contextLabel = selectedBoardLabel
+          ? `${selectedBoardLabel} ${option.value}`
+          : option.value;
+        nextQuestions = questions.map((q) => {
+          if (q.key === "subjects") {
+            return {
+              ...q,
+              bot: `Pick the subjects you want to learn for ${contextLabel} (select all that apply)`,
+              options: newData.subjects.map((s) => ({
+                label: s.name,
+                value: String(s.id),
+              })),
+            };
+          }
+          return q;
+        });
+        setQuestions(nextQuestions);
+      } catch (err) {
+        console.error("Error loading class subjects:", err);
+      }
+    } else {
+      setFormData(nextFormData);
     }
 
-    showNextQuestion(currentIndex + 1);
+    showNextQuestion(currentIndex + 1, nextQuestions, nextFormData);
   };
 
   const handleSelectAll = () => {
@@ -221,30 +284,31 @@ const Signup = () => {
     : [];
 
   const handleMultiChoiceContinue = () => {
-    if (!currentQuestion || isLoading) return;
+    if (!currentQuestion || isLoading || isTyping) return;
     const selectedCount = currentMultiSelection.length;
     addMessage({ 
       id: Date.now() + 1, 
       sender: "user", 
       text: selectedCount > 0 ? `Selected ${selectedCount} subject${selectedCount > 1 ? 's' : ''}` : "Skip for now" 
     });
-    showNextQuestion(currentIndex + 1);
+    showNextQuestion(currentIndex + 1, questions, formData);
   };
 
-  const submitSignup = async () => {
+  const submitSignup = async (overrideData?: typeof formData) => {
+    const data = overrideData ?? formData;
     setIsLoading(true);
     setIsTyping(true);
     addMessage({ id: Date.now() + 1, sender: "bot", text: "Setting up your account..." });
 
     const payload = {
-      name: formData.name || "",
-      email: formData.email || "",
-      phone: formData.phone || "",
-      grade_level: formData.grade_level || "",
-      board: formData.board || "",
-      subjects: formData.subjects || [],
-      preferred_language: formData.preferred_language || "",
-      study_goal: formData.study_goal || "",
+      name: data.name || "",
+      email: data.email || "",
+      phone: data.phone || "",
+      grade_level: data.grade_level || "",
+      board: data.board || "",
+      subjects: data.subjects || [],
+      preferred_language: data.preferred_language || "",
+      study_goal: data.study_goal || "",
     };
 
     try {
@@ -450,9 +514,12 @@ const Signup = () => {
                     
                     let isComingSoon = false;
                     if (currentQuestion.key === "board") {
-                      // Only CBSE board is active, all other boards are disabled with "Coming Soon"
-                      const isCbse = opt.label.toUpperCase().includes("CBSE");
-                      isComingSoon = !isCbse;
+                      const upperLabel = opt.label.toUpperCase();
+                      const isSupportedBoard =
+                        upperLabel.includes("CBSE") ||
+                        upperLabel.includes("ICSE") ||
+                        upperLabel.includes("INDIAN CERTIFICATE");
+                      isComingSoon = !isSupportedBoard;
                     } else if (currentQuestion.key === "preferred_language") {
                       isComingSoon = opt.value !== "2" && !opt.label.toLowerCase().startsWith("english");
                     }
@@ -481,7 +548,7 @@ const Signup = () => {
                             ? "bg-black text-white shadow-lg shadow-zinc-300"
                             : "bg-gray-100 text-gray-700 hover:bg-gray-200 active:scale-95"
                         }`}
-                        disabled={isLoading}
+                        disabled={isLoading || isTyping}
                       >
                         {opt.label}
                         {selected && <Check className="inline-block w-3.5 h-3.5 sm:w-4 sm:h-4 ml-1" />}
@@ -495,7 +562,7 @@ const Signup = () => {
                     <Button
                       type="button"
                       onClick={handleMultiChoiceContinue}
-                      disabled={isLoading}
+                      disabled={isLoading || isTyping}
                       className="w-full h-11 sm:h-12 rounded-xl sm:rounded-2xl bg-black hover:bg-zinc-800 font-semibold text-sm sm:text-base"
                     >
                       {currentMultiSelection.length > 0
