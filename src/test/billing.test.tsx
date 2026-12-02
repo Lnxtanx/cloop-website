@@ -203,7 +203,6 @@ describe("Pay-As-You-Go Razorpay Billing UI", () => {
 
     const balanceMatches = await screen.findAllByText(/₹275\.00/);
     expect(balanceMatches.length).toBeGreaterThanOrEqual(2);
-    expect(screen.getByText(/\$1 = ₹92\.80/)).toBeInTheDocument();
     expect(screen.getByText(/Weekly Quick Pack/)).toBeInTheDocument();
     expect(screen.getByText(/tutor-core \/ dialogue-generator/)).toBeInTheDocument();
   });

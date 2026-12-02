@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import DashboardLayout from "@/layouts/DashboardLayout";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -11,7 +10,6 @@ import {
   Loader2,
   ArrowDownRight,
   ArrowUpRight,
-  SlidersHorizontal,
   ShieldCheck,
   RefreshCw,
 } from "lucide-react";
@@ -27,7 +25,6 @@ import { openRazorpayCheckout } from "@/lib/razorpay";
 import { toast } from "sonner";
 
 const Billing = () => {
-  const navigate = useNavigate();
   const { data, isLoading, error, refetch } = useWallet(true);
   const [modalOpen, setModalOpen] = useState(false);
   const [customInr, setCustomInr] = useState("");
@@ -144,8 +141,6 @@ const Billing = () => {
                     <div className="flex flex-wrap gap-4 text-xs text-zinc-300 pt-1">
                       <span>Total Added: <strong>₹{(wallet?.lifetime_topup_inr ?? 0).toFixed(2)}</strong></span>
                       <span>Usage Spent: <strong>₹{(wallet?.lifetime_billed_inr ?? 0).toFixed(2)}</strong></span>
-                      <span>FX Rate: <strong>$1 = ₹{cfg?.usd_to_inr?.toFixed(2)}</strong></span>
-                      <span>Margin Rule: <strong>{cfg?.target_margin_percent}% ({cfg?.margin_mode === "markup" ? "Markup" : "Gross Margin"})</strong></span>
                     </div>
                   </div>
                   <div className="flex flex-col gap-2 shrink-0">
@@ -154,14 +149,6 @@ const Billing = () => {
                       className="bg-white text-black hover:bg-zinc-200 font-semibold"
                     >
                       <Plus className="w-4 h-4 mr-1.5" /> Add Balance
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => navigate("/dashboard/admin/billing")}
-                      className="border-zinc-600 text-zinc-200 hover:bg-zinc-800 hover:text-white"
-                    >
-                      <SlidersHorizontal className="w-3.5 h-3.5 mr-1.5" /> Admin Rate Console
                     </Button>
                   </div>
                 </CardContent>
@@ -196,7 +183,7 @@ const Billing = () => {
                   </Button>
                   <p className="text-[11px] text-zinc-500 flex items-center gap-1">
                     <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                    Deducts only actual token cost + margin per turn.
+                    Instant wallet credit · Unused balance never expires.
                   </p>
                 </CardContent>
               </Card>
@@ -252,14 +239,13 @@ const Billing = () => {
               </CardContent>
             </Card>
 
-            {/* Live Token Tariff + Ledger / Orders */}
+            {/* Wallet Activity + Payment History */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {/* Token Usage & Billing Ledger */}
               <Card>
                 <CardHeader>
                   <CardTitle className="text-base">Recent Wallet Activity</CardTitle>
                   <CardDescription className="text-xs">
-                    Real-time token deductions (cost + margin) and Razorpay top-ups
+                    Your recent wallet top-ups and learning usage
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -281,15 +267,13 @@ const Billing = () => {
                               <div className="min-w-0">
                                 <div className="font-semibold text-zinc-900 truncate">
                                   {item.entry_type === "TOPUP"
-                                    ? "Razorpay Wallet Top-Up"
+                                    ? "Wallet Top-Up"
                                     : item.entry_type === "TRIAL_GRANT"
                                     ? "Welcome Trial Credit"
-                                    : `${item.feature_area || "AI"} ${item.sub_feature ? `/ ${item.sub_feature}` : ""}`}
+                                    : `${item.feature_area || "Learning Session"} ${item.sub_feature ? `/ ${item.sub_feature}` : ""}`}
                                 </div>
                                 <div className="text-zinc-500 truncate">
-                                  {item.model_name
-                                    ? `${item.model_name} (${item.pricing_period || "std"}) · Base ₹${(item.provider_cost_inr ?? 0).toFixed(3)}`
-                                    : new Date(item.created_at).toLocaleString()}
+                                  {new Date(item.created_at).toLocaleString()}
                                 </div>
                               </div>
                             </div>
@@ -309,72 +293,36 @@ const Billing = () => {
                 </CardContent>
               </Card>
 
-              {/* Live DB Provider Rates + Razorpay Orders */}
-              <div className="space-y-6">
-                <Card>
-                  <CardHeader className="pb-2">
-                    <CardTitle className="text-base">Active Provider Rates (DB-Controlled)</CardTitle>
-                    <CardDescription className="text-xs">
-                      FX: <strong>1 USD = ₹{cfg?.usd_to_inr?.toFixed(2)}</strong> · Target:{" "}
-                      <strong>{cfg?.target_margin_percent}% {cfg?.margin_mode === "markup" ? "Markup" : "Gross Margin"}</strong>
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="overflow-x-auto">
-                      <table className="w-full text-xs">
-                        <thead>
-                          <tr className="border-b text-zinc-500 text-left">
-                            <th className="py-1.5 font-medium">Model (Period)</th>
-                            <th className="py-1.5 font-medium">Cache Hit</th>
-                            <th className="py-1.5 font-medium">Cache Miss</th>
-                            <th className="py-1.5 font-medium">Output / 1M</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {(cfg?.rates || []).map((r) => (
-                            <tr key={r.id} className="border-b border-zinc-100">
-                              <td className="py-1.5 font-medium text-zinc-800">
-                                {r.model_name} <span className="text-zinc-400">({r.pricing_period})</span>
-                              </td>
-                              <td className="py-1.5 text-zinc-600">${r.input_cache_hit_usd_per_1m}</td>
-                              <td className="py-1.5 text-zinc-600">${r.input_cache_miss_usd_per_1m}</td>
-                              <td className="py-1.5 text-zinc-600">${r.output_usd_per_1m}</td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  </CardContent>
-                </Card>
-
-                <Card>
-                  <CardHeader className="pb-2">
-                    <CardTitle className="text-base">Razorpay Orders</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    {orders.length === 0 ? (
-                      <p className="text-xs text-zinc-500 py-4 text-center">No Razorpay orders yet.</p>
-                    ) : (
-                      <div className="space-y-2 max-h-48 overflow-y-auto">
-                        {orders.map((ord) => (
-                          <div key={ord.id} className="flex items-center justify-between text-xs border-b border-zinc-100 pb-2">
-                            <div>
-                              <div className="font-medium text-zinc-800">{ord.razorpay_order_id}</div>
-                              <div className="text-zinc-400">{new Date(ord.created_at).toLocaleString()}</div>
-                            </div>
-                            <div className="text-right">
-                              <div className="font-semibold">₹{ord.amount_inr.toFixed(2)}</div>
-                              <Badge variant={ord.status === "PAID" ? "default" : "secondary"} className="text-[10px]">
-                                {ord.status}
-                              </Badge>
-                            </div>
+              <Card>
+                <CardHeader className="pb-2">
+                  <CardTitle className="text-base">Payment History</CardTitle>
+                  <CardDescription className="text-xs">
+                    Your recent Razorpay top-up orders
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  {orders.length === 0 ? (
+                    <p className="text-xs text-zinc-500 py-6 text-center">No payments yet.</p>
+                  ) : (
+                    <div className="space-y-2 max-h-[380px] overflow-y-auto pr-1">
+                      {orders.map((ord) => (
+                        <div key={ord.id} className="flex items-center justify-between text-xs border-b border-zinc-100 pb-2">
+                          <div>
+                            <div className="font-medium text-zinc-800">{ord.razorpay_order_id}</div>
+                            <div className="text-zinc-400">{new Date(ord.created_at).toLocaleString()}</div>
                           </div>
-                        ))}
-                      </div>
-                    )}
-                  </CardContent>
-                </Card>
-              </div>
+                          <div className="text-right">
+                            <div className="font-semibold">₹{ord.amount_inr.toFixed(2)}</div>
+                            <Badge variant={ord.status === "PAID" ? "default" : "secondary"} className="text-[10px]">
+                              {ord.status}
+                            </Badge>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
             </div>
           </>
         )}
