@@ -26,7 +26,7 @@ const navItems = [
   { title: "Past Learnings", url: "/dashboard/sessions", icon: Video },
   { title: "Dashboard", url: "/dashboard/statistics", icon: BarChart3 },
   { title: "Voice Tutor", url: "/dashboard/voice-chat", icon: Headphones },
-  { title: "Wallet & Billing", url: "/dashboard/billing", icon: Wallet },
+  { title: "Billing", url: "/dashboard/billing", icon: Wallet },
   { title: "Profile", url: "/dashboard/profile", icon: User },
   { title: "Notifications", url: "/dashboard/notifications", icon: Bell },
   { title: "Feedback", url: "/feedback", icon: MessageSquare },

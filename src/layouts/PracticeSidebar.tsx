@@ -25,7 +25,7 @@ const practiceNavItems = [
   { title: "Test Preparation", url: "/dashboard/test-your-self", icon: BookOpen },
   { title: "Dashboard", url: "/dashboard/statistics", icon: BarChart3 },
   { title: "History", url: "/dashboard/test-your-self?tab=history", icon: History },
-  { title: "Wallet & Billing", url: "/dashboard/billing", icon: Wallet },
+  { title: "Billing", url: "/dashboard/billing", icon: Wallet },
 ];
 
 export function PracticeSidebar() {
