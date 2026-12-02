@@ -35,6 +35,24 @@ if (typeof window !== "undefined") {
       } catch {
         // Silent catch for parsing errors (e.g. non-JSON responses)
       }
+    } else if (requestUrl.includes("/api/") && response.status === 402) {
+      const clonedResponse = response.clone();
+      try {
+        const data = await clonedResponse.json();
+        window.dispatchEvent(new CustomEvent("cloop:insufficient-balance", { detail: data }));
+      } catch {
+        window.dispatchEvent(new CustomEvent("cloop:insufficient-balance", { detail: {} }));
+      }
+    } else if (
+      response.ok &&
+      (requestUrl.includes("/api/topic-chats/") ||
+        requestUrl.includes("/api/normal-chat/") ||
+        requestUrl.includes("/api/practice-tests/generate") ||
+        requestUrl.includes("/api/english/chat/"))
+    ) {
+      window.setTimeout(() => {
+        window.dispatchEvent(new Event("cloop:wallet-updated"));
+      }, 1200);
     }
 
     return response;

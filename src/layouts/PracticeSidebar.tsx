@@ -1,4 +1,4 @@
-import { Home, BookOpen, BarChart3, History, MessageSquare, PanelLeftClose, PanelLeftOpen, Zap } from "lucide-react";
+import { Home, BookOpen, BarChart3, History, MessageSquare, PanelLeftClose, PanelLeftOpen, Zap, Wallet } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useLocation, useNavigate } from "react-router-dom";
 import favicon from "/favicon.ico";
@@ -25,6 +25,7 @@ const practiceNavItems = [
   { title: "Test Preparation", url: "/dashboard/test-your-self", icon: BookOpen },
   { title: "Dashboard", url: "/dashboard/statistics", icon: BarChart3 },
   { title: "History", url: "/dashboard/test-your-self?tab=history", icon: History },
+  { title: "Wallet & Billing", url: "/dashboard/billing", icon: Wallet },
 ];
 
 export function PracticeSidebar() {

@@ -3,11 +3,13 @@ import { useNavigate } from "react-router-dom";
 import { SidebarProvider, useSidebar } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/layouts/AppSidebar";
 import { PracticeSidebar } from "@/layouts/PracticeSidebar";
-import { Bell, Zap, BookOpen, ChevronLeft, Menu } from "lucide-react";
+import { Bell, Zap, BookOpen, ChevronLeft, Menu, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { usePracticeMode } from "@/contexts/PracticeModeContext";
 import { toast } from "sonner";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useWallet } from "@/hooks/useWallet";
+import { TopUpModal } from "@/components/billing/TopUpModal";
 
 interface Props {
   children: ReactNode;
@@ -17,11 +19,14 @@ interface Props {
 }
 
 // Header component that uses sidebar context (must be inside SidebarProvider)
-function DashboardHeader({ title, isPractice, userInitials, unreadCount, navigate }: {
+function DashboardHeader({ title, isPractice, userInitials, unreadCount, balanceInr, lowBalance, onOpenBilling, navigate }: {
   title: string;
   isPractice: boolean;
   userInitials: string;
   unreadCount: number;
+  balanceInr?: number;
+  lowBalance?: boolean;
+  onOpenBilling: () => void;
   navigate: (path: string | number) => void;
 }) {
   const { toggleSidebar, openMobile } = useSidebar();
@@ -59,8 +64,23 @@ function DashboardHeader({ title, isPractice, userInitials, unreadCount, navigat
           </span>
         )}
       </div>
-      {/* Right: Notification + Profile */}
+      {/* Right: Wallet + Notification + Profile */}
       <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+        {balanceInr !== undefined && (
+          <button
+            type="button"
+            onClick={onOpenBilling}
+            className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold border transition-colors cursor-pointer ${
+              lowBalance
+                ? "bg-amber-500/20 border-amber-400/60 text-amber-200 hover:bg-amber-500/30"
+                : "bg-white/10 border-white/20 text-white hover:bg-white/20"
+            }`}
+            title="Pay-As-You-Go Wallet Balance (click to manage or top up)"
+          >
+            <Wallet className="w-3.5 h-3.5" />
+            <span>₹{balanceInr.toFixed(2)}</span>
+          </button>
+        )}
         <Button
           variant="ghost"
           size="icon"
@@ -92,6 +112,19 @@ const DashboardLayout = ({ children, title, mainClassName, hideHeader }: Props) 
   const { mode, toggleMode } = usePracticeMode();
   const [userInitials, setUserInitials] = useState("JD");
   const [unreadCount, setUnreadCount] = useState(0);
+  const [topUpModalOpen, setTopUpModalOpen] = useState(false);
+  const [insufficientDetail, setInsufficientDetail] = useState<{ balance_inr?: number; required_inr?: number; error?: string } | null>(null);
+  const { data: walletSummary, refetch: refetchWallet } = useWallet(true);
+
+  useEffect(() => {
+    const handler = (event: Event) => {
+      const custom = event as CustomEvent<{ balance_inr?: number; required_inr?: number; error?: string }>;
+      setInsufficientDetail(custom.detail || {});
+      setTopUpModalOpen(true);
+    };
+    window.addEventListener("cloop:insufficient-balance", handler);
+    return () => window.removeEventListener("cloop:insufficient-balance", handler);
+  }, []);
 
   const isPractice = mode === "PRACTICE";
 
@@ -214,12 +247,26 @@ const DashboardLayout = ({ children, title, mainClassName, hideHeader }: Props) 
               isPractice={isPractice}
               userInitials={userInitials}
               unreadCount={unreadCount}
+              balanceInr={walletSummary?.wallet?.balance_inr}
+              lowBalance={walletSummary?.wallet?.low_balance}
+              onOpenBilling={() => navigate("/dashboard/billing")}
               navigate={navigate}
             />
           )}
           <main className={mainClassName ?? "flex-1 p-3 sm:p-4 md:p-6 overflow-y-auto min-h-0 relative pb-safe"}>
             {children}
           </main>
+          <TopUpModal
+            open={topUpModalOpen}
+            onOpenChange={setTopUpModalOpen}
+            currentBalanceInr={insufficientDetail?.balance_inr ?? walletSummary?.wallet?.balance_exact_inr}
+            requiredInr={insufficientDetail?.required_inr}
+            reasonMessage={insufficientDetail?.error}
+            onSuccess={() => {
+              setInsufficientDetail(null);
+              void refetchWallet();
+            }}
+          />
         </div>
       </div>
     </SidebarProvider>

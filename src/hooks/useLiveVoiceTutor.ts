@@ -444,7 +444,16 @@ export function useLiveVoiceTutor(sessionId: number | null) {
           // Error from backend
           if (msg.type === 'error') {
             console.error('[Live Voice Tutor] Error from backend:', msg.message)
+            if ((msg as Record<string, unknown>).code === 'INSUFFICIENT_BALANCE') {
+              window.dispatchEvent(new CustomEvent('cloop:insufficient-balance', { detail: msg }))
+            }
             setState((prev) => ({ ...prev, error: msg.message || 'Server error' }))
+          }
+
+          if (msg.type === 'session_complete') {
+            window.setTimeout(() => {
+              window.dispatchEvent(new Event('cloop:wallet-updated'))
+            }, 1200)
           }
         } catch (err) {
           console.error('[Live Voice Tutor] Error parsing WS message:', err)

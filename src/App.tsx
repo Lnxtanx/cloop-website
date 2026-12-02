@@ -27,6 +27,8 @@ import PracticeTest from "./features/practice/PracticeTest";
 import PracticeDashboard from "./features/practice/PracticeDashboard";
 import Notifications from "./features/notifications/Notifications";
 import Feedback from "./features/feedback/Feedback";
+import Billing from "./features/billing/Billing";
+import AdminBilling from "./features/billing/AdminBilling";
 import NotFound from "./features/common/NotFound";
 
 import { PracticeModeProvider } from "./contexts/PracticeModeContext";
@@ -74,6 +76,8 @@ const App = () => {
               <Route path="/dashboard/voice-chat" element={<VoiceChat />} />
               <Route path="/dashboard/avatar" element={<AvatarTutor />} />
               <Route path="/dashboard/profile" element={<Profile />} />
+              <Route path="/dashboard/billing" element={<Billing />} />
+              <Route path="/dashboard/admin/billing" element={<AdminBilling />} />
               <Route path="/dashboard/test-your-self" element={<PracticeTest />} />
               <Route path="/dashboard/notifications" element={<Notifications />} />
               <Route path="/feedback" element={<Feedback />} />

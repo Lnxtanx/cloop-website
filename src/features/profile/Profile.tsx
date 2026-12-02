@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { User, Mail, MapPin, BookOpen, LogOut } from "lucide-react";
+import { User, Mail, MapPin, BookOpen, LogOut, Wallet } from "lucide-react";
+import { useWallet } from "@/hooks/useWallet";
 
 interface ProfileSubject {
   subject_id: number;
@@ -30,6 +31,7 @@ const Profile = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const navigate = useNavigate();
+  const { data: walletData } = useWallet(true);
 
   const logout = () => {
     localStorage.removeItem("cloop_token");
@@ -118,8 +120,19 @@ const Profile = () => {
                 <span className="flex items-center gap-1"><Mail className="w-4 h-4" /> {profile?.email || "N/A"}</span>
                 <span className="flex items-center gap-1"><MapPin className="w-4 h-4" /> {location}</span>
               </div>
-              <div className="flex items-center gap-3 mt-3">
+              <div className="flex flex-wrap items-center gap-3 mt-3">
                 <Badge variant="secondary" className="bg-accent text-accent-foreground gap-1"><BookOpen className="w-3 h-3" /> {subjects.length} Courses</Badge>
+                {walletData?.wallet && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => navigate("/dashboard/billing")}
+                    className="h-7 text-xs gap-1.5"
+                  >
+                    <Wallet className="w-3.5 h-3.5" />
+                    Wallet: ₹{walletData.wallet.balance_inr.toFixed(2)} (Top Up)
+                  </Button>
+                )}
               </div>
             </div>
             <Button variant="outline" className="gap-2 text-red-600 hover:bg-red-50 hover:text-red-700" onClick={logout}>
