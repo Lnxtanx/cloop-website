@@ -204,7 +204,7 @@ const Billing = () => {
               </CardHeader>
               <CardContent>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                  {packs.map((pack) => (
+                  {[...packs].sort((a, b) => a.amount_inr - b.amount_inr).map((pack) => (
                     <div
                       key={pack.code}
                       className="rounded-xl border border-zinc-200 p-4 flex flex-col justify-between bg-white hover:border-zinc-400 transition-colors"
