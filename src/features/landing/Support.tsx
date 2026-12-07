@@ -1,10 +1,16 @@
 import { Mail } from "lucide-react";
 import { DownloadAppSection } from "./sections/DownloadAppSection";
 import { Footer } from "./sections/Footer";
+import { SeoHead } from "@/components/seo/SeoHead";
 
 export default function Support(): JSX.Element {
   return (
     <div className="min-h-screen bg-white">
+      <SeoHead
+        title="Cloop Support Center — Help & Account Assistance"
+        description="Get help with your Cloop learning account, wallet top-ups, and AI tutor sessions."
+        canonicalPath="/support"
+      />
       <DownloadAppSection />
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 lg:py-24">

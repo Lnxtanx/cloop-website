@@ -29,9 +29,11 @@ import Notifications from "./features/notifications/Notifications";
 import Feedback from "./features/feedback/Feedback";
 import Billing from "./features/billing/Billing";
 import AdminBilling from "./features/billing/AdminBilling";
+import PublicCurriculumPage from "./features/curriculum/PublicCurriculumPage";
 import NotFound from "./features/common/NotFound";
 
 import { PracticeModeProvider } from "./contexts/PracticeModeContext";
+import { SeoHead } from "./components/seo/SeoHead";
 
 const ScrollToTop = () => {
   const { pathname } = useLocation();
@@ -41,6 +43,32 @@ const ScrollToTop = () => {
   }, [pathname]);
 
   return null;
+};
+
+const PRIVATE_ROUTE_PREFIXES = [
+  "/dashboard",
+  "/chapters",
+  "/topics",
+  "/topic-chat",
+  "/feedback",
+  "/demo",
+];
+
+const PrivateRouteSeoGuard = () => {
+  const { pathname } = useLocation();
+  const isPrivate = PRIVATE_ROUTE_PREFIXES.some(
+    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+  );
+  if (!isPrivate) return null;
+
+  return (
+    <SeoHead
+      title="Cloop Learning App"
+      description="Personalized Socratic AI learning workspace on Cloop."
+      canonicalPath={pathname}
+      noindex
+    />
+  );
 };
 
 const queryClient = new QueryClient();
@@ -54,8 +82,14 @@ const App = () => {
           <Sonner />
           <BrowserRouter>
             <ScrollToTop />
+            <PrivateRouteSeoGuard />
             <Routes>
               <Route path="/" element={<Index />} />
+              <Route path="/curriculum" element={<PublicCurriculumPage />} />
+              <Route path="/curriculum/:boardSlug" element={<PublicCurriculumPage />} />
+              <Route path="/curriculum/:boardSlug/:gradeSlug" element={<PublicCurriculumPage />} />
+              <Route path="/curriculum/:boardSlug/:gradeSlug/:subjectSlug" element={<PublicCurriculumPage />} />
+              <Route path="/curriculum/:boardSlug/:gradeSlug/:subjectSlug/:chapterSlug" element={<PublicCurriculumPage />} />
               <Route path="/about" element={<About />} />
               <Route path="/contact" element={<Contact />} />
               <Route path="/privacy" element={<Privacy />} />

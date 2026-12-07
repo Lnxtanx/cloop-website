@@ -1,9 +1,15 @@
 import { DownloadAppSection } from "./sections/DownloadAppSection";
 import { Footer } from "./sections/Footer";
+import { SeoHead } from "@/components/seo/SeoHead";
 
 export default function Privacy() {
     return (
         <div className="min-h-screen bg-white">
+            <SeoHead
+                title="Privacy Policy — Cloop"
+                description="Read Cloop's privacy policy covering student safety, data protection, and parental transparency."
+                canonicalPath="/privacy"
+            />
             <DownloadAppSection />
             <div className="py-20 px-5 lg:px-20">
                 <div className="max-w-4xl mx-auto">

@@ -1,8 +1,18 @@
 User-agent: Googlebot
 Allow: /
+Disallow: /dashboard/
+Disallow: /topic-chat
+Disallow: /chapters
+Disallow: /topics
+Disallow: /api/
 
 User-agent: Bingbot
 Allow: /
+Disallow: /dashboard/
+Disallow: /topic-chat
+Disallow: /chapters
+Disallow: /topics
+Disallow: /api/
 
 User-agent: Twitterbot
 Allow: /
@@ -12,3 +22,10 @@ Allow: /
 
 User-agent: *
 Allow: /
+Disallow: /dashboard/
+Disallow: /topic-chat
+Disallow: /chapters
+Disallow: /topics
+Disallow: /api/
+
+Sitemap: https://learn.cloopapp.com/sitemap.xml

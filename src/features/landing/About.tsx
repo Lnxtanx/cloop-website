@@ -1,10 +1,16 @@
 import { DownloadAppSection } from "./sections/DownloadAppSection";
 import { Footer } from "./sections/Footer";
+import { SeoHead } from "@/components/seo/SeoHead";
 import { Linkedin, Compass, Brain, Target, Award, HelpCircle } from "lucide-react";
 
 export default function About(): JSX.Element {
   return (
     <div className="min-h-screen bg-white font-sans text-zinc-950 flex flex-col justify-between">
+      <SeoHead
+        title="About Cloop — Building India’s Concept Mastery Infrastructure"
+        description="Learn how Cloop helps students master school concepts using Socratic dialogue aligned with NCF 2023, CBSE, and ICSE."
+        canonicalPath="/about"
+      />
       <div>
         <DownloadAppSection />
 

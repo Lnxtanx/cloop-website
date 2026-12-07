@@ -1,9 +1,15 @@
 import { DownloadAppSection } from "./sections/DownloadAppSection";
 import { Footer } from "./sections/Footer";
+import { SeoHead } from "@/components/seo/SeoHead";
 
 export default function Terms() {
     return (
         <div className="min-h-screen bg-white">
+            <SeoHead
+                title="Terms & Conditions — Cloop"
+                description="Review the terms and conditions for using Cloop AI tutoring and pay-as-you-go learning credits."
+                canonicalPath="/terms"
+            />
             <DownloadAppSection />
             <div className="py-20 px-5 lg:px-20">
                 <div className="max-w-4xl mx-auto">

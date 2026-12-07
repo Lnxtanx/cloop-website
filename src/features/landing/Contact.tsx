@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { DownloadAppSection } from "./sections/DownloadAppSection";
 import { Footer } from "./sections/Footer";
+import { SeoHead } from "@/components/seo/SeoHead";
 
 export default function Contact() {
     const [name, setName] = useState("");
@@ -26,6 +27,11 @@ export default function Contact() {
 
     return (
         <div className="min-h-screen bg-white flex flex-col justify-between">
+            <SeoHead
+                title="Contact Cloop — Parent, Student & School Support"
+                description="Contact the Cloop team for support, school partnerships, or questions about AI tutoring for CBSE and ICSE students."
+                canonicalPath="/contact"
+            />
             <div>
                 <DownloadAppSection />
                 <div className="py-20 px-5 lg:px-20">

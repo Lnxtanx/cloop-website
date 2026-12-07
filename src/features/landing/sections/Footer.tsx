@@ -8,6 +8,7 @@ const exploreLinks = [
   { label: "Compare", href: "/#compare" },
   { label: "For parents", href: "/#students" },
   { label: "For teachers", href: "/#teachers" },
+  { label: "Curriculum (CBSE & ICSE)", href: "/curriculum" },
   { label: "Try a live lesson", href: "/demo" },
   { label: "Start free trial", href: "/signup" },
   { label: "Sources", href: "/#sources" },

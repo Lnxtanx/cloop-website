@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Check, ChevronLeft, Sparkles } from "lucide-react";
 import { getSignupOptions, signupUser, SignupOptions } from "@/lib/api/signup";
+import { SeoHead } from "@/components/seo/SeoHead";
 
 type QuestionType = "text" | "single-choice" | "multi-choice";
 interface QuestionOption { label: string; value: string; }
@@ -338,6 +339,11 @@ const Signup = () => {
 
   return (
     <div className="fixed inset-0 bg-white flex flex-col safe-area-inset">
+      <SeoHead
+        title="Sign Up Free — Cloop Socratic AI Tutor"
+        description="Create your free Cloop student account for CBSE or ICSE Classes 5–12 and start with ₹15 starter AI tutoring credit."
+        canonicalPath="/signup"
+      />
       {/* Minimal Header - ChatGPT style */}
       <header className="flex-shrink-0 flex items-center justify-between px-4 py-3 border-b border-gray-100 bg-white z-50">
         <button

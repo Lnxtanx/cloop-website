@@ -11,6 +11,52 @@ import { GetAppSection } from "./sections/GetAppSection";
 import { SourcesSection } from "./sections/SourcesSection";
 import { SignInModal } from "./sections/SignInModal";
 import { Footer } from "./sections/Footer";
+import { SeoHead, toAbsoluteSiteUrl } from "@/components/seo/SeoHead";
+
+const homepageSchema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Course",
+      "name": "Cloop Socratic AI Tutoring (CBSE & ICSE Classes 5–12)",
+      "description": "Concept-mastery tutoring aligned to CBSE and ICSE school chapters through guided Socratic questioning.",
+      "provider": {
+        "@type": "EducationalOrganization",
+        "name": "Cloop",
+        "sameAs": toAbsoluteSiteUrl("/"),
+      },
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How is Cloop different from ChatGPT for school students?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Instead of giving copy-paste answers, Cloop uses Socratic questioning mapped to CBSE and ICSE chapters so students explain concepts in their own words and retain them for exams.",
+          },
+        },
+        {
+          "@type": "Question",
+          "name": "Which school boards and classes does Cloop support?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Cloop is mapped to CBSE, ICSE, IB, and IGCSE chapters across Classes 5 to 12 in Mathematics, Science, Social Studies, English, Hindi, and Computer Science.",
+          },
+        },
+        {
+          "@type": "Question",
+          "name": "How does Cloop pricing work?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "New accounts receive ₹15 starter wallet credit and pay-as-you-go top-ups start from ₹5 with no monthly lock-in.",
+          },
+        },
+      ],
+    },
+  ],
+};
 
 const Index = () => {
   const navigate = useNavigate();
@@ -49,6 +95,12 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-white font-['Inter',system-ui,sans-serif] flex flex-col">
+      <SeoHead
+        title="Cloop — The Socratic AI Tutor for CBSE & ICSE (Classes 5–12)"
+        description="Cloop turns CBSE and ICSE chapters into guided Socratic conversations so students master concepts deeply instead of memorizing answers."
+        canonicalPath="/"
+        structuredData={homepageSchema}
+      />
       <LandingNavbar onOpenSignIn={() => setSignInOpen(true)} />
 
       <main className="flex-1">
