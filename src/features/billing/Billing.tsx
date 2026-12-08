@@ -54,7 +54,9 @@ const Billing = () => {
       let storedUser: { name?: string; email?: string; phone?: string } = {};
       try {
         storedUser = JSON.parse(localStorage.getItem("cloop_user") || "{}");
-      } catch {}
+      } catch {
+        storedUser = {};
+      }
 
       await openRazorpayCheckout({
         key: razorpayKey,
