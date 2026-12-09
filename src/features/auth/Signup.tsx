@@ -1,17 +1,18 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Check, ChevronLeft, Sparkles } from "lucide-react";
-import { getSignupOptions, signupUser, SignupOptions } from "@/lib/api/signup";
+import { ArrowRight, Check, ChevronLeft, Mail, RefreshCw, Sparkles } from "lucide-react";
+import { getSignupOptions, resendGuestIdCode, signupUser, SignupOptions } from "@/lib/api/signup";
 import { SeoHead } from "@/components/seo/SeoHead";
 
-type QuestionType = "text" | "single-choice" | "multi-choice";
+type QuestionType = "text" | "email" | "tel" | "single-choice" | "multi-choice";
 interface QuestionOption { label: string; value: string; }
 interface Question {
   key: string;
   bot: string;
   required: boolean;
   type: QuestionType;
+  placeholder?: string;
   options?: QuestionOption[];
 }
 
@@ -34,11 +35,51 @@ type ChatMessage = {
 };
 
 const getQuestionsTemplate = (): Question[] => [
-  { key: "name", bot: "Welcome to Cloop! 👋\n\nWhat's your name?", required: true, type: "text" },
-  { key: "board", bot: "Nice to meet you! 📚\n\nWhich board do you follow?", required: true, type: "single-choice" },
-  { key: "grade_level", bot: "Great! Which class/grade are you in?", required: true, type: "single-choice" },
-  { key: "subjects", bot: "Pick the subjects you want to learn (select all that apply)", required: false, type: "multi-choice" },
-  { key: "preferred_language", bot: "What's your preferred language for learning?", required: false, type: "single-choice" },
+  {
+    key: "name",
+    bot: "Welcome to Cloop! 👋\n\nWhat's your name?",
+    required: true,
+    type: "text",
+    placeholder: "Enter your full name...",
+  },
+  {
+    key: "email",
+    bot: "Nice to meet you! 📧\n\nWhat's your email address? We'll send your Guest ID login code here.",
+    required: true,
+    type: "email",
+    placeholder: "you@example.com",
+  },
+  {
+    key: "phone",
+    bot: "Got it! 📱\n\nWhat's your phone number?",
+    required: true,
+    type: "tel",
+    placeholder: "+91 98765 43210",
+  },
+  {
+    key: "board",
+    bot: "Great! 📚\n\nWhich board do you follow?",
+    required: true,
+    type: "single-choice",
+  },
+  {
+    key: "grade_level",
+    bot: "Great! Which class/grade are you in?",
+    required: true,
+    type: "single-choice",
+  },
+  {
+    key: "subjects",
+    bot: "Pick the subjects you want to learn (select all that apply)",
+    required: false,
+    type: "multi-choice",
+  },
+  {
+    key: "preferred_language",
+    bot: "What's your preferred language for learning?",
+    required: false,
+    type: "single-choice",
+  },
 ];
 
 const Signup = () => {
@@ -53,9 +94,17 @@ const Signup = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [hasCompleted, setHasCompleted] = useState(false);
   const [generatedGuestId, setGeneratedGuestId] = useState("");
+  const [signupToken, setSignupToken] = useState("");
+  const [emailSent, setEmailSent] = useState(false);
+  const [emailNotice, setEmailNotice] = useState("");
+  const [isResendingEmail, setIsResendingEmail] = useState(false);
+  const [copiedId, setCopiedId] = useState(false);
+  const [submitFailed, setSubmitFailed] = useState(false);
   const [error, setError] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const msgIdRef = useRef(1);
+  const nextMsgId = () => msgIdRef.current++;
 
   const currentQuestion = questions[currentIndex] || null;
 
@@ -122,7 +171,7 @@ const Signup = () => {
         });
 
         setQuestions(updated);
-        setMessages([{ id: Date.now(), sender: "bot", text: updated[0].bot }]);
+        setMessages([{ id: nextMsgId(), sender: "bot", text: updated[0].bot }]);
       } catch (err) {
         console.error(err);
         setError("Unable to load signup options. Please try again.");
@@ -148,7 +197,7 @@ const Signup = () => {
     setIsTyping(true);
     setTimeout(() => {
       setIsTyping(false);
-      addMessage({ id: Date.now(), sender: "bot", text: latestQuestions[nextIndex].bot });
+      addMessage({ id: nextMsgId(), sender: "bot", text: latestQuestions[nextIndex].bot });
       inputRef.current?.focus();
     }, 500);
   };
@@ -163,11 +212,32 @@ const Signup = () => {
       return;
     }
 
+    let storedValue = trimmed;
+    let displayValue = trimmed;
+
+    if (currentQuestion.key === "email") {
+      const normalizedEmail = trimmed.replace(/\s+/g, "").toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(normalizedEmail) || normalizedEmail.length > 100) {
+        setError("Please enter a valid email address (for example, name@example.com).");
+        return;
+      }
+      storedValue = normalizedEmail;
+      displayValue = normalizedEmail;
+    } else if (currentQuestion.key === "phone") {
+      const normalizedPhone = trimmed.replace(/[\s\-().]+/g, "").replace(/^00/, "+");
+      if (!/^\+?\d{10,15}$/.test(normalizedPhone)) {
+        setError("Please enter a valid phone number (10 to 15 digits).");
+        return;
+      }
+      storedValue = normalizedPhone;
+      displayValue = trimmed;
+    }
+
     setError("");
     let nextFormData = formData;
-    if (trimmed) {
-      addMessage({ id: Date.now() + 1, sender: "user", text: trimmed });
-      nextFormData = { ...formData, [currentQuestion.key]: trimmed };
+    if (storedValue) {
+      addMessage({ id: nextMsgId(), sender: "user", text: displayValue });
+      nextFormData = { ...formData, [currentQuestion.key]: storedValue };
       setFormData(nextFormData);
     }
 
@@ -188,7 +258,7 @@ const Signup = () => {
       return;
     }
 
-    addMessage({ id: Date.now() + 1, sender: "user", text: option.label });
+    addMessage({ id: nextMsgId(), sender: "user", text: option.label });
 
     let nextFormData = { ...formData, [currentQuestion.key]: option.value };
     let nextQuestions = questions;
@@ -288,7 +358,7 @@ const Signup = () => {
     if (!currentQuestion || isLoading || isTyping) return;
     const selectedCount = currentMultiSelection.length;
     addMessage({ 
-      id: Date.now() + 1, 
+      id: nextMsgId(), 
       sender: "user", 
       text: selectedCount > 0 ? `Selected ${selectedCount} subject${selectedCount > 1 ? 's' : ''}` : "Skip for now" 
     });
@@ -299,7 +369,9 @@ const Signup = () => {
     const data = overrideData ?? formData;
     setIsLoading(true);
     setIsTyping(true);
-    addMessage({ id: Date.now() + 1, sender: "bot", text: "Setting up your account..." });
+    setSubmitFailed(false);
+    setError("");
+    addMessage({ id: nextMsgId(), sender: "bot", text: "Setting up your account..." });
 
     const payload = {
       name: data.name || "",
@@ -314,20 +386,61 @@ const Signup = () => {
 
     try {
       const result = await signupUser(payload);
-      const guestId = result?.guestId || `GUEST-${Math.floor(10000 + Math.random() * 90000)}`;
+      const guestId = result?.guestId || result?.user?.guest_id || `GUEST-${Math.floor(10000 + Math.random() * 90000)}`;
+      const didSendEmail = Boolean(result?.emailSent);
       setGeneratedGuestId(guestId);
+      setSignupToken(result?.token || "");
+      setEmailSent(didSendEmail);
+      setEmailNotice(
+        didSendEmail
+          ? `We've also sent your Guest ID to ${payload.email}.`
+          : result?.emailError || "Could not send email right now, please copy and save your Guest ID above."
+      );
       setHasCompleted(true);
       setIsTyping(false);
-      addMessage({ id: Date.now() + 2, sender: "bot", text: "🎉 You're all set!", type: "success" });
-      addMessage({ id: Date.now() + 3, sender: "bot", text: `Your User ID is:\n\n**${guestId}**\n\nSave this ID to login next time.`, type: "success" });
+      addMessage({ id: nextMsgId(), sender: "bot", text: "🎉 You're all set!", type: "success" });
+      addMessage({
+        id: nextMsgId(),
+        sender: "bot",
+        text: didSendEmail
+          ? `Your Guest ID is:\n\n**${guestId}**\n\nWe emailed a copy to **${payload.email}**. Save this ID to login anytime!`
+          : `Your Guest ID is:\n\n**${guestId}**\n\nSave this ID (or use your email/phone) to login next time.`,
+        type: "success",
+      });
     } catch (err: unknown) {
       const message = err instanceof Error ? err.message : "Signup failed. Please try again.";
       console.error(err);
+      setSubmitFailed(true);
       setError(message);
-      addMessage({ id: Date.now() + 2, sender: "bot", text: message, type: "error" });
+      addMessage({ id: nextMsgId(), sender: "bot", text: message, type: "error" });
       setIsTyping(false);
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const handleRestartSignup = () => {
+    setFormData({});
+    setCurrentIndex(0);
+    setInputValue("");
+    setError("");
+    setSubmitFailed(false);
+    setHasCompleted(false);
+    setMessages([{ id: nextMsgId(), sender: "bot", text: questions[0].bot }]);
+  };
+
+  const handleResendEmail = async () => {
+    if (!signupToken || isResendingEmail) return;
+    setIsResendingEmail(true);
+    try {
+      const res = await resendGuestIdCode(signupToken);
+      setEmailSent(Boolean(res.emailSent));
+      setEmailNotice(`Guest ID email resent to ${res.email || formData.email}!`);
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : "Failed to resend email.";
+      setEmailNotice(message);
+    } finally {
+      setIsResendingEmail(false);
     }
   };
 
@@ -335,6 +448,8 @@ const Signup = () => {
 
   const copyToClipboard = () => {
     navigator.clipboard.writeText(generatedGuestId);
+    setCopiedId(true);
+    setTimeout(() => setCopiedId(false), 2000);
   };
 
   return (
@@ -437,7 +552,7 @@ const Signup = () => {
                   <Check className="w-6 h-6 sm:w-8 sm:h-8 text-white" />
                 </div>
                 <p className="text-xs sm:text-sm font-semibold text-zinc-700 uppercase tracking-wider mb-1.5 sm:mb-2">
-                  Your User ID
+                  Your Guest ID
                 </p>
                 <p className="text-2xl sm:text-3xl font-black text-zinc-900 mb-3 sm:mb-4 tracking-tight break-all">
                   {generatedGuestId}
@@ -446,11 +561,36 @@ const Signup = () => {
                   onClick={copyToClipboard}
                   className="inline-flex items-center gap-2 px-4 sm:px-6 py-2.5 sm:py-3 bg-white border-2 border-zinc-300 rounded-xl font-semibold text-zinc-900 hover:bg-zinc-100 transition-colors mb-3 sm:mb-4 text-sm sm:text-base"
                 >
-                  <Sparkles className="w-4 h-4 text-black" />
-                  Copy ID
+                  {copiedId ? <Check className="w-4 h-4 text-emerald-600" /> : <Sparkles className="w-4 h-4 text-black" />}
+                  {copiedId ? "Copied!" : "Copy ID"}
                 </button>
+
+                <div
+                  className={`mx-auto max-w-md rounded-xl border px-3.5 py-2.5 text-xs sm:text-sm mb-3 sm:mb-4 flex flex-col items-center gap-2 ${
+                    emailSent
+                      ? "bg-emerald-50 border-emerald-200 text-emerald-800"
+                      : "bg-amber-50 border-amber-200 text-amber-800"
+                  }`}
+                >
+                  <span className="inline-flex items-center gap-1.5 font-medium">
+                    <Mail className="w-4 h-4 shrink-0" />
+                    {emailNotice || `Saved for ${formData.email}`}
+                  </span>
+                  {signupToken && (
+                    <button
+                      type="button"
+                      onClick={handleResendEmail}
+                      disabled={isResendingEmail}
+                      className="inline-flex items-center gap-1 text-xs font-semibold underline hover:no-underline disabled:opacity-50"
+                    >
+                      <RefreshCw className={`w-3 h-3 ${isResendingEmail ? "animate-spin" : ""}`} />
+                      {isResendingEmail ? "Sending..." : "Resend Guest ID email"}
+                    </button>
+                  )}
+                </div>
+
                 <p className="text-[11px] sm:text-xs text-zinc-600 mb-4 sm:mb-6">
-                  ⚠️ Save this ID to login next time
+                  Sign in anytime with your Guest ID, email, or phone number
                 </p>
                 <Button
                   onClick={() => navigate("/")}
@@ -471,16 +611,41 @@ const Signup = () => {
       {!hasCompleted && currentQuestion && (
         <div className="flex-shrink-0 border-t border-gray-100 bg-white pb-safe">
           <div className="max-w-2xl mx-auto px-4 py-4">
-            {/* Text Input */}
-            {currentQuestion.type === "text" && (
+            {error && (
+              <div className="mb-3 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs sm:text-sm text-red-700 flex flex-wrap items-center justify-between gap-2">
+                <span>{error}</span>
+                {submitFailed && (
+                  <div className="flex items-center gap-3 font-semibold">
+                    <button
+                      type="button"
+                      onClick={handleRestartSignup}
+                      className="underline hover:no-underline"
+                    >
+                      Start over
+                    </button>
+                    <Link to="/" className="underline hover:no-underline">
+                      Sign in
+                    </Link>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Text / Email / Phone Input */}
+            {(currentQuestion.type === "text" || currentQuestion.type === "email" || currentQuestion.type === "tel") && (
               <form onSubmit={handleTextSubmit} className="flex gap-2 sm:gap-3">
                 <input
                   ref={inputRef}
                   aria-label="Your answer"
-                  type="text"
+                  type={currentQuestion.type}
+                  inputMode={currentQuestion.type === "email" ? "email" : currentQuestion.type === "tel" ? "tel" : "text"}
+                  autoComplete={currentQuestion.key === "email" ? "email" : currentQuestion.key === "phone" ? "tel" : currentQuestion.key === "name" ? "name" : "off"}
                   value={inputValue}
-                  onChange={(e) => setInputValue(e.target.value)}
-                  placeholder="Type your answer..."
+                  onChange={(e) => {
+                    setInputValue(e.target.value);
+                    if (error) setError("");
+                  }}
+                  placeholder={currentQuestion.placeholder || "Type your answer..."}
                   className="flex-1 h-11 sm:h-12 rounded-xl sm:rounded-2xl border border-gray-200 bg-gray-50 px-4 focus:outline-none focus:ring-2 focus:ring-black focus:border-transparent focus:bg-white transition-all text-sm sm:text-base"
                   disabled={isLoading || !isOptionsLoaded}
                   autoFocus

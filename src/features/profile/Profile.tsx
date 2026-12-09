@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { User, Mail, MapPin, BookOpen, LogOut, Wallet } from "lucide-react";
+import { User, Mail, Phone, KeyRound, MapPin, BookOpen, LogOut, Wallet } from "lucide-react";
 import { useWallet } from "@/hooks/useWallet";
 
 interface ProfileSubject {
@@ -21,6 +21,8 @@ interface ProfileSubject {
 interface UserProfile {
   name?: string;
   email?: string;
+  phone?: string | null;
+  guest_id?: string | null;
   location?: string;
   study_goal?: string;
   user_subjects?: ProfileSubject[];
@@ -117,7 +119,13 @@ const Profile = () => {
             <div className="flex-1">
               <h2 className="text-2xl font-bold">{name}</h2>
               <div className="flex flex-wrap items-center gap-3 mt-2 text-sm text-muted-foreground">
+                {profile?.guest_id && (
+                  <span className="flex items-center gap-1 font-medium text-foreground"><KeyRound className="w-4 h-4" /> {profile.guest_id}</span>
+                )}
                 <span className="flex items-center gap-1"><Mail className="w-4 h-4" /> {profile?.email || "N/A"}</span>
+                {profile?.phone && (
+                  <span className="flex items-center gap-1"><Phone className="w-4 h-4" /> {profile.phone}</span>
+                )}
                 <span className="flex items-center gap-1"><MapPin className="w-4 h-4" /> {location}</span>
               </div>
               <div className="flex flex-wrap items-center gap-3 mt-3">
@@ -151,7 +159,9 @@ const Profile = () => {
               <div><Label>First Name</Label><input value={firstName || ""} className="mt-1.5 w-full px-3 py-2 border rounded-md bg-gray-50" readOnly /></div>
               <div><Label>Last Name</Label><input value={lastName || ""} className="mt-1.5 w-full px-3 py-2 border rounded-md bg-gray-50" readOnly /></div>
             </div>
+            <div><Label>Guest ID</Label><input value={profile?.guest_id || ""} className="mt-1.5 w-full px-3 py-2 border rounded-md bg-gray-50 font-mono" readOnly /></div>
             <div><Label>Email</Label><input value={profile?.email || ""} className="mt-1.5 w-full px-3 py-2 border rounded-md bg-gray-50" readOnly /></div>
+            <div><Label>Phone</Label><input value={profile?.phone || ""} className="mt-1.5 w-full px-3 py-2 border rounded-md bg-gray-50" readOnly /></div>
             <div><Label>Bio</Label><input value={profile?.study_goal || ""} className="mt-1.5 w-full px-3 py-2 border rounded-md bg-gray-50" readOnly /></div>
           </CardContent>
         </Card>
