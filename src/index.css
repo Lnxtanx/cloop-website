@@ -281,3 +281,100 @@
 .typing-dot-wave {
   animation: typingWave 1.3s ease-in-out infinite;
 }
+
+/* Interactive Hero Demo SVG & Composer Animations */
+@keyframes cloopDrawStroke {
+  from {
+    stroke-dashoffset: 320;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes cloopSlideLeftCrate {
+  0%, 18% {
+    transform: translateX(0);
+  }
+  72%, 100% {
+    transform: translateX(-28px);
+  }
+}
+
+@keyframes cloopWindFlow {
+  from {
+    stroke-dashoffset: 48;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes cloopRainFall {
+  0% {
+    transform: translateY(-4px);
+    opacity: 0;
+  }
+  45% {
+    opacity: 0.9;
+  }
+  100% {
+    transform: translateY(10px);
+    opacity: 0;
+  }
+}
+
+@keyframes cloopPulseDot {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(1.25);
+    opacity: 1;
+  }
+}
+
+@keyframes cloopBlinkCursor {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+.cloop-anim-draw {
+  stroke-dasharray: 320;
+  stroke-dashoffset: 320;
+  animation: cloopDrawStroke 1.6s ease-out forwards;
+}
+
+.cloop-anim-crate {
+  animation: cloopSlideLeftCrate 2.8s ease-in-out infinite alternate;
+}
+
+.cloop-anim-wind {
+  stroke-dasharray: 6 6;
+  animation: cloopWindFlow 1.2s linear infinite;
+}
+
+.cloop-anim-rain {
+  animation: cloopRainFall 1.15s linear infinite;
+}
+
+.cloop-anim-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: cloopPulseDot 1.5s ease-in-out infinite;
+}
+
+.cloop-composer-cursor {
+  display: inline-block;
+  width: 2px;
+  height: 13px;
+  background: #7c3aed;
+  margin-left: 2px;
+  vertical-align: middle;
+  animation: cloopBlinkCursor 0.8s steps(2) infinite;
+}

@@ -80,7 +80,7 @@ export const HeroSection = (): JSX.Element => {
             </div>
           </div>
 
-          {/* Right Column: Interactive Socratic Tutor Walkthrough (Class 8 Science · Pressure) */}
+          {/* Right Column: Interactive Socratic Tutor Walkthrough (Science · Maths · Geography) */}
           <div className="lg:col-span-6">
             <InteractiveLessonDemo />
           </div>

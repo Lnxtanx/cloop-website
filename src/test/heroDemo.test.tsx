@@ -3,7 +3,7 @@ import { render, screen, fireEvent } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { InteractiveLessonDemo } from "@/features/landing/components/InteractiveLessonDemo";
 
-describe("InteractiveLessonDemo (Hero Class 8 Science · Pressure)", () => {
+describe("InteractiveLessonDemo (Hero Science · Maths · Geography Board Demos)", () => {
   const renderDemo = () =>
     render(
       <MemoryRouter>
@@ -11,44 +11,60 @@ describe("InteractiveLessonDemo (Hero Class 8 Science · Pressure)", () => {
       </MemoryRouter>
     );
 
-  it("renders authentic TopicChat error CorrectionBubble without fabricated nudge/hint pills", () => {
+  it("renders Science by default with authentic diff correction, animated SVG visual, and zero fabricated pills", () => {
     renderDemo();
 
-    expect(screen.queryByRole("tablist")).not.toBeInTheDocument();
     expect(screen.queryByText(/Concept nudge/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/Explained on their own/i)).not.toBeInTheDocument();
-    expect(screen.queryByText(/A hint, not the answer/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/^DEMO$/i)).not.toBeInTheDocument();
 
-    expect(screen.getByText(/Class 8 Science · Pressure/i)).toBeInTheDocument();
-    expect(screen.getByText(/Why do you think water tanks are kept on the roof\?/i)).toBeInTheDocument();
+    expect(screen.getByText(/Class 8 Science · Force & Motion/i)).toBeInTheDocument();
+    expect(screen.getByText(/Two teams pull the same heavy crate in tug-of-war/i)).toBeInTheDocument();
 
-    expect(screen.getByText(/clean and away from dust\./i).tagName.toLowerCase()).toBe("del");
-    expect(screen.getByText(/pressurised enough to flow down faster\./i).tagName.toLowerCase()).toBe("ins");
+    expect(screen.getByText(/so forces add up to 130 N\./i).tagName.toLowerCase()).toBe("del");
+    expect(screen.getByText(/in opposite ways, so net force = 80 - 50 = 30 N left\./i).tagName.toLowerCase()).toBe("ins");
     expect(screen.getByText(/^Correct Answer:$/i)).toBeInTheDocument();
     expect(screen.getByLabelText(/Needs correction emoji/i)).toHaveTextContent("😢");
+    expect(screen.getByText(/Force Vector Cancellation/i)).toBeInTheDocument();
   });
 
-  it("emits user CorrectionBubble + AI reply on MCQ click, then flows inline into Predicted Score, Revision Sheet, and Session Complete", () => {
+  it("switches smoothly between Science, Maths, and Geography tabs at the top", () => {
     renderDemo();
 
-    // Stage 2 -> 3: Self-corrected student bubble (😊 + Verified Answer)
+    fireEvent.click(screen.getByRole("tab", { name: /^Maths$/i }));
+    expect(screen.getByText(/Class 9 Maths · Linear Graphs/i)).toBeInTheDocument();
+    expect(screen.getByText(/Look at the line y = 2x - 4/i)).toBeInTheDocument();
+    expect(screen.getByText(/Animated Plot: y = 2x - 4/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("tab", { name: /^Geography$/i }));
+    expect(screen.getByText(/Class 9 Geography · Monsoon Rain/i)).toBeInTheDocument();
+    expect(screen.getByText(/Mumbai gets heavy monsoon rain while Pune/i)).toBeInTheDocument();
+    expect(screen.getByText(/Monsoon Map: Mumbai -> Pune Rain Shadow/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("tab", { name: /^Science$/i }));
+    expect(screen.getByText(/Class 8 Science · Force & Motion/i)).toBeInTheDocument();
+  });
+
+  it("flows through student mastery, interactive MCQ, Predicted Score, and Revision Sheet", () => {
+    renderDemo();
+
+    // Beat 4 -> Beat 6: Self-corrected student bubble (😊 + Verified Answer)
     fireEvent.click(screen.getByRole("button", { name: /Next step/i }));
     expect(screen.getByLabelText(/Mastered emoji/i)).toHaveTextContent("😊");
     expect(screen.getByText(/^Verified Answer:$/i)).toBeInTheDocument();
 
-    // Stage 3 -> 4: MCQ options inside AI bubble (no emoji inside option button)
+    // Beat 6 -> Beat 7 -> Beat 8: MCQ card
+    fireEvent.click(screen.getByRole("button", { name: /Next step/i }));
     fireEvent.click(screen.getByRole("button", { name: /Next step/i }));
     const optionBtn = screen.getByRole("button", {
-      name: /Liquid pressure increases with depth, pushing harder near the bottom\./i,
+      name: /Net force is 8 N right, so the book accelerates to the right\./i,
     });
-    expect(optionBtn.textContent).not.toContain("😊");
     fireEvent.click(optionBtn);
 
-    // Stage 5: Emits student CorrectionBubble + Cloop AI reasoning reply
     expect(screen.getAllByLabelText(/Mastered emoji/i).length).toBeGreaterThanOrEqual(2);
-    expect(screen.getByText(/Good reasoning — liquid pressure increases with depth/i)).toBeInTheDocument();
+    expect(screen.getByText(/subtracting opposing friction leaves an 8 N unbalanced force/i)).toBeInTheDocument();
 
-    // Stage 5 -> 6 -> 7: Predicted Score card + Revision Sheet + Session Complete banner
+    // Beat 11 -> Beat 12 -> Beat 13: Predicted Score + Revision Sheet + Session Complete
     fireEvent.click(screen.getByRole("button", { name: /Next step/i }));
     expect(screen.getByText(/^Predicted Score$/i)).toBeInTheDocument();
     expect(screen.getByText(/2 \/ 3/)).toBeInTheDocument();
