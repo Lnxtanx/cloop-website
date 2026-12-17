@@ -37,10 +37,10 @@ export default function Support(): JSX.Element {
                 For account questions, technical issues, or anything else, reach us at:
               </p>
               <a
-                href="mailto:support@cloopapp.com"
+                href="mailto:vivek@cloopapp.com"
                 className="mt-4 inline-block text-base sm:text-lg font-bold text-purple-700 underline underline-offset-4 hover:text-purple-900"
               >
-                support@cloopapp.com
+                vivek@cloopapp.com
               </a>
             </div>
           </div>

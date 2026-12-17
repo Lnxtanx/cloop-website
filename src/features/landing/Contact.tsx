@@ -22,7 +22,7 @@ export default function Contact() {
             `Message:\n${message}`
         );
 
-        window.location.href = `mailto:ninadvengurlekar@gmail.com?subject=${subject}&body=${body}`;
+        window.location.href = `mailto:vivek@cloopapp.com?subject=${subject}&body=${body}`;
     };
 
     return (
@@ -40,7 +40,11 @@ export default function Contact() {
                             Contact Cloop Support
                         </h1>
                         <p className="text-lg text-gray-500 text-center mb-10">
-                            Have questions? Drop us a message below and we will get back to you!
+                            Have questions? Drop us a message below or email{" "}
+                            <a href="mailto:vivek@cloopapp.com" className="text-black font-semibold underline underline-offset-4">
+                                vivek@cloopapp.com
+                            </a>
+                            .
                         </p>
 
                         <div className="bg-gray-50 p-8 lg:p-10 rounded-[40px] border border-gray-100 shadow-sm text-left">

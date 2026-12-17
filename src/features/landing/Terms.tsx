@@ -38,7 +38,7 @@ export default function Terms() {
 
                         <h2 className="text-2xl font-bold text-gray-800 mt-10 mb-4">3. User Accounts & IDs</h2>
                         <p className="mb-6 leading-relaxed">
-                            Access to Cloop Web is managed through unique User IDs. You are responsible for maintaining the confidentiality of your ID. You agree to notify us immediately at <a href="mailto:support@cloopapp.com" className="text-black font-bold underline">support@cloopapp.com</a> if you suspect any unauthorized use of your account.
+                            Access to Cloop Web is managed through unique User IDs. You are responsible for maintaining the confidentiality of your ID. You agree to notify us immediately at <a href="mailto:vivek@cloopapp.com" className="text-black font-bold underline">vivek@cloopapp.com</a> if you suspect any unauthorized use of your account.
                         </p>
 
                         <h2 className="text-2xl font-bold text-gray-800 mt-10 mb-4">4. Intellectual Property</h2>

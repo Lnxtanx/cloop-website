@@ -49,7 +49,7 @@ export default function Privacy() {
 
                         <h2 className="text-2xl font-bold text-gray-800 mt-10 mb-4">4. Contact Information</h2>
                         <p className="mb-6 leading-relaxed">
-                            If you have any questions about this privacy policy or our privacy practices for the Cloop Web version, please contact our data privacy team at <a href="mailto:support@cloopapp.com" className="text-black font-bold underline">support@cloopapp.com</a>.
+                            If you have any questions about this privacy policy or our privacy practices for the Cloop Web version, please contact our data privacy team at <a href="mailto:vivek@cloopapp.com" className="text-black font-bold underline">vivek@cloopapp.com</a>.
                         </p>
                     </div>
                 </div>
